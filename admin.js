@@ -144,7 +144,13 @@ async function startAdmin() {
     }
     authState.hidden = true; dashboard.hidden = false;
     setMessage(dashboardMessage, '管理者としてログイン中です。');
-    await selectEntity('members'); await loadSettings(); await loadCleanupQueue();
+    try {
+      await selectEntity('members');
+      await loadSettings();
+      await loadCleanupQueue();
+    } catch (initializationError) {
+      setMessage(dashboardMessage, `管理画面を初期化できませんでした: ${initializationError.message}`, true);
+    }
   }
 
   function showLogin() {
@@ -178,7 +184,8 @@ async function startAdmin() {
         input = document.createElement('select');
         for (const value of field.options) { const option = document.createElement('option'); option.value = value; option.textContent = value; input.append(option); }
       } else input = document.createElement('input');
-      input.name = field.name; input.type = field.type;
+      input.name = field.name;
+      if (input instanceof HTMLInputElement) input.type = field.type;
       if (field.accept) input.accept = field.accept;
       if (field.type !== 'file' && field.required) input.required = true;
       if (field.type === 'file') input.addEventListener('change', () => validateImageInput(input));
@@ -508,7 +515,7 @@ async function startAdmin() {
       const fallback = await supabase.from('site_settings').select('recruiting').eq('id', 'main').maybeSingle();
       data = fallback.data; error = fallback.error;
     }
-    if (error) { settingsLoaded = false; return setMessage(dashboardMessage, '募集状況を読み込めませんでした。', true); }
+    if (error) { settingsLoaded = false; return setMessage(dashboardMessage, `サイト設定を読み込めませんでした: ${error.message}`, true); }
     document.querySelector('#settings-form [name="recruiting"]').checked = data?.recruiting ?? true;
     currentHeroImagePath = heroColumnAvailable ? (data?.hero_image_path || '') : '';
     const heroInput = document.getElementById('hero-image-file');
