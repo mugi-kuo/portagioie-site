@@ -137,6 +137,8 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 .footer-brand { display: inline-block; font-size: 42px; }.footer-meta { margin: 7px 0 0; color: #837a69; font-size: 9px; letter-spacing: .18em; }
 .fan-disclaimer { max-width: 720px; margin: 24px auto 6px; color: #70685d; font-size: 10px; line-height: 1.9; }
 .copyright { margin: 8px 0; color: #625c51; font: 10px Arial,sans-serif; letter-spacing: .04em; }.footer-small { margin: 0; color: #898174; font-size: 9px; }
+.site-admin-link { display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; margin-top: 7px; padding: 0 12px; color: #898174; font: 10px var(--serif); letter-spacing: .12em; text-decoration: none; }
+.site-admin-link:hover { color: var(--gold-deep); }
 .reveal { animation: reveal-in .7s ease both; }@keyframes reveal-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 :focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 4px; }
 @media (max-width: 760px) {
