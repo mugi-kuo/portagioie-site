@@ -7,8 +7,10 @@ FFXIVフリーカンパニーPortagioieの非公式ファンサイトです。�
 - Supabaseプロジェクトの初期設定、管理者ユーザー作成、`site_admins`へのUID登録は完了しています。
 - `config.js`にSupabase Project URLとPublishable keyを設定しています。
 - `schema.sql`と、関数権限・ギャラリーの`updated_at`列を補う差分SQLはSupabaseへ適用済みです。
-- GitHubへのアップロードとGitHub Pagesでの公開はまだです。
-- ローカル環境での画面確認は未実施です。公開後に、訪問者と管理者の両方で動作確認する予定です。
+- GitHubへのアップロード：完了
+- GitHub Pages：未設定・未公開
+- ローカル環境での画面確認：未実施
+- 公開後の訪問者・管理者の動作確認：未実施
 
 ## 主なファイル
 
