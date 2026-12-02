@@ -11,6 +11,9 @@ const previewContent = document.getElementById('preview-content');
 const config = window.PORTAGIOIE_CONFIG || {};
 let supabase;
 let previewObjectUrl = '';
+let currentHeroImagePath = '';
+let settingsLoaded = false;
+let heroColumnAvailable = false;
 
 const definitions = {
   members: {
@@ -428,22 +431,36 @@ async function startAdmin() {
     setMessage(dashboardMessage, '削除しました。画像の削除に失敗した場合は、削除待ち一覧から再試行できます。'); await loadEntries(); await loadCleanupQueue();
   }
 
-  async function isAssetReferenced(bucket, path) {
+  async function getAssetReferenceState(bucket, path) {
+    const isSourceBucket = bucket === 'draft-assets' || bucket === 'site-assets';
     for (const definition of Object.values(definitions)) {
       if (!definition.hasImage) continue;
       const { data, error } = await supabase.from(definition.table).select('image_path,published_image_path');
-      if (error) return true;
-      if ((data || []).some((row) => bucket === 'draft-assets' ? row.image_path === path : row.published_image_path === path)) return true;
-      if (bucket === 'draft-assets') {
+      if (error) return 'unknown';
+      if ((data || []).some((row) => isSourceBucket ? row.image_path === path : row.published_image_path === path)) return 'referenced';
+      if (isSourceBucket) {
         const { data: revisions, error: revisionError } = await supabase.from('content_drafts').select('payload').eq('content_table', definition.table);
-        if (revisionError || (revisions || []).some((revision) => revision.payload?.image_path === path)) return true;
+        if (revisionError) return 'unknown';
+        if ((revisions || []).some((revision) => revision.payload?.image_path === path)) return 'referenced';
       }
     }
-    return false;
+    if (bucket === 'published-assets') {
+      const { data, error } = await supabase.from('site_settings').select('hero_image_path').eq('id', 'main').maybeSingle();
+      if (error) return 'unknown';
+      if (data?.hero_image_path === path) return 'referenced';
+    }
+    return 'unreferenced';
   }
 
   async function removeIfUnreferenced(bucket, path, reason) {
-    if (!path || await isAssetReferenced(bucket, path)) return;
+    if (!path) return;
+    const referenceState = await getAssetReferenceState(bucket, path);
+    if (referenceState === 'referenced') return;
+    if (referenceState === 'unknown') {
+      const { error } = await supabase.from('asset_cleanup_queue').upsert({ bucket_id: bucket, object_path: path, reason: `参照を確認できないため保留: ${reason}` }, { onConflict: 'bucket_id,object_path' });
+      if (error) setMessage(dashboardMessage, `画像の参照を確認できず、削除待ちにも登録できませんでした。Storageを確認してください: ${error.message}`, true);
+      return;
+    }
     await removeOrQueue(bucket, path, reason);
   }
 
@@ -476,6 +493,8 @@ async function startAdmin() {
   async function retryCleanupQueue() { await loadCleanupQueue(); }
 
   async function retryCleanup(row) {
+    const referenceState = await getAssetReferenceState(row.bucket_id, row.object_path);
+    if (referenceState !== 'unreferenced') return setMessage(dashboardMessage, referenceState === 'referenced' ? '現在参照されている画像のため、削除を中止しました。' : '参照状況を確認できないため、削除を中止しました。', true);
     const { error } = await supabase.storage.from(row.bucket_id).remove([row.object_path]);
     if (error) return setMessage(dashboardMessage, `削除を再試行できませんでした: ${error.message}`, true);
     await supabase.from('asset_cleanup_queue').delete().eq('id', row.id);
@@ -483,16 +502,105 @@ async function startAdmin() {
   }
 
   async function loadSettings() {
-    const { data, error } = await supabase.from('site_settings').select('recruiting').eq('id', 'main').maybeSingle();
-    if (error) return setMessage(dashboardMessage, '募集状況を読み込めませんでした。', true);
+    let { data, error } = await supabase.from('site_settings').select('recruiting,hero_image_path').eq('id', 'main').maybeSingle();
+    heroColumnAvailable = !error;
+    if (error) {
+      const fallback = await supabase.from('site_settings').select('recruiting').eq('id', 'main').maybeSingle();
+      data = fallback.data; error = fallback.error;
+    }
+    if (error) { settingsLoaded = false; return setMessage(dashboardMessage, '募集状況を読み込めませんでした。', true); }
     document.querySelector('#settings-form [name="recruiting"]').checked = data?.recruiting ?? true;
+    currentHeroImagePath = heroColumnAvailable ? (data?.hero_image_path || '') : '';
+    const heroInput = document.getElementById('hero-image-file');
+    heroInput.disabled = !heroColumnAvailable;
+    document.getElementById('hero-image-sql-hint').hidden = heroColumnAvailable;
+    renderHeroSettingPreview(currentHeroImagePath);
+    settingsLoaded = true;
+  }
+
+  function renderHeroSettingPreview(path) {
+    const image = document.getElementById('hero-image-preview');
+    const empty = document.getElementById('hero-image-empty');
+    if (!path) {
+      image.hidden = true; image.removeAttribute('src'); image.onerror = null;
+      empty.hidden = false; return;
+    }
+    image.onerror = () => { image.hidden = true; empty.hidden = false; };
+    image.src = supabase.storage.from('published-assets').getPublicUrl(path).data.publicUrl;
+    image.hidden = false; empty.hidden = true;
   }
 
   async function saveSettings(event) {
     event.preventDefault();
-    const recruiting = document.querySelector('#settings-form [name="recruiting"]').checked;
-    const { error } = await supabase.from('site_settings').upsert({ id: 'main', recruiting, updated_at: new Date().toISOString() });
-    setMessage(dashboardMessage, error ? `募集状況を保存できませんでした: ${error.message}` : '募集状況を保存しました。', Boolean(error));
+    if (!settingsLoaded) return setMessage(dashboardMessage, '設定を読み込めていないため、保存できません。ページを再読み込みしてください。', true);
+    const form = event.currentTarget;
+    const recruiting = form.elements.namedItem('recruiting').checked;
+    const fileInput = form.elements.namedItem('hero_image_file');
+    const file = fileInput.files?.[0] || null;
+    if (file && !heroColumnAvailable) return setMessage(dashboardMessage, 'メイン画像用の差分SQLをSupabaseに適用してからご利用ください。', true);
+    if (file && !validateImageInput(fileInput)) return;
+
+    const saveButton = document.getElementById('settings-save-button');
+    saveButton.disabled = true;
+    let draftPath = '';
+    let publishedPath = '';
+    let databaseSaved = false;
+    const oldPath = currentHeroImagePath;
+    try {
+      if (file) {
+        const extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[file.type];
+        draftPath = `site-settings/hero/${crypto.randomUUID()}.${extension}`;
+        setMessage(dashboardMessage, 'メイン画像を非公開領域へアップロードしています…');
+        const { error: uploadError } = await supabase.storage.from('draft-assets').upload(draftPath, file, { cacheControl: '60', upsert: false, contentType: file.type });
+        if (uploadError) {
+          await removeOrQueue('draft-assets', draftPath, 'メイン画像アップロード応答エラー後の確認');
+          await loadCleanupQueue();
+          return setMessage(dashboardMessage, `画像をアップロードできませんでした: ${uploadError.message}`, true);
+        }
+
+        publishedPath = `site-settings/hero/${crypto.randomUUID()}.${extension}`;
+        setMessage(dashboardMessage, '公開用画像を準備しています…');
+        const { error: copyError } = await supabase.storage.from('draft-assets').copy(draftPath, publishedPath, { destinationBucket: 'published-assets' });
+        if (copyError) {
+          await removeOrQueue('published-assets', publishedPath, 'メイン画像コピー失敗後の確認');
+          await removeOrQueue('draft-assets', draftPath, 'メイン画像コピー失敗後の一時画像');
+          await loadCleanupQueue();
+          return setMessage(dashboardMessage, `公開用画像を準備できませんでした。現在の画像は変更していません: ${copyError.message}`, true);
+        }
+      }
+
+      const nextPath = file ? publishedPath : currentHeroImagePath;
+      const values = { recruiting, updated_at: new Date().toISOString() };
+      let result;
+      if (file) result = await supabase.from('site_settings').upsert({ id: 'main', ...values, hero_image_path: nextPath });
+      else result = await supabase.from('site_settings').update(values).eq('id', 'main');
+      if (result.error) {
+        if (publishedPath) await removeIfUnreferenced('published-assets', publishedPath, 'メイン画像DB保存失敗後の公開コピー');
+        if (draftPath) await removeIfUnreferenced('draft-assets', draftPath, 'メイン画像DB保存失敗後の一時画像');
+        await loadCleanupQueue();
+        return setMessage(dashboardMessage, `サイト設定を保存できませんでした。現在の画像は維持しています: ${result.error.message}`, true);
+      }
+
+      databaseSaved = true;
+      currentHeroImagePath = nextPath;
+      fileInput.value = '';
+      renderHeroSettingPreview(nextPath);
+      setMessage(dashboardMessage, file ? 'メイン画像を更新しました。' : '募集状況を保存しました。');
+      if (file) {
+        if (draftPath) await removeIfUnreferenced('draft-assets', draftPath, 'メイン画像更新後の一時画像');
+        if (oldPath && oldPath !== nextPath) await removeIfUnreferenced('published-assets', oldPath, '差し替え後の古いメイン画像');
+        await loadCleanupQueue();
+      }
+    } catch (error) {
+      if (!databaseSaved) {
+        if (publishedPath) { try { await removeIfUnreferenced('published-assets', publishedPath, 'メイン画像保存失敗後の公開コピー'); } catch {} }
+        if (draftPath) { try { await removeIfUnreferenced('draft-assets', draftPath, 'メイン画像保存失敗後の一時画像'); } catch {} }
+      }
+      try { await loadCleanupQueue(); } catch {}
+      setMessage(dashboardMessage, databaseSaved ? '画像は保存されましたが、古い画像の整理に失敗しました。削除待ち一覧を確認してください。' : `サイト設定を保存できませんでした。現在の画像は維持しています: ${error.message}`, true);
+    } finally {
+      saveButton.disabled = false;
+    }
   }
 }
 

@@ -40,9 +40,22 @@
     <section id="dashboard" hidden>
       <div class="dashboard-title"><div><p class="eyebrow">PRIVATE ADMIN AREA</p><h1>コンテンツ管理</h1></div><button id="logout-button" class="outline-button" type="button">ログアウト</button></div>
       <p id="dashboard-message" class="message" aria-live="polite"></p>
-      <section class="panel setting-panel">
-        <div><h2>募集状況</h2><p>JOINページに表示する募集状態を設定します。</p></div>
-        <form id="settings-form"><label class="switch-label"><input name="recruiting" type="checkbox"><span>メンバー募集中</span></label><button class="outline-button" type="submit">保存</button></form>
+      <section class="panel setting-panel hero-setting-panel">
+        <div class="setting-heading"><h2>サイト設定</h2><p>募集状況とトップページのメイン画像を設定します。</p></div>
+        <form id="settings-form">
+          <label class="switch-label"><input name="recruiting" type="checkbox"><span>メンバー募集中</span></label>
+          <div class="hero-upload-control">
+            <label for="hero-image-file">トップページのメイン画像</label>
+            <input id="hero-image-file" name="hero_image_file" type="file" accept="image/png,image/jpeg,image/webp">
+            <small>PNG・JPEG・WebP／8MBまで。新しい画像を選んで保存すると差し替わります。</small>
+            <small id="hero-image-sql-hint" hidden>メイン画像用の差分SQLをSupabaseに適用すると利用できます。</small>
+            <div class="hero-current-preview">
+              <p id="hero-image-empty">メイン画像は未設定です。現在のプレースホルダーが表示されます。</p>
+              <img id="hero-image-preview" alt="現在のメインビジュアル" hidden>
+            </div>
+          </div>
+          <button id="settings-save-button" class="outline-button" type="submit">設定を保存</button>
+        </form>
       </section>
       <section id="cleanup-panel" class="panel cleanup-panel" hidden>
         <div><h2>画像の削除待ち</h2><p>Storageの削除に失敗した画像があります。再試行してください。</p></div>

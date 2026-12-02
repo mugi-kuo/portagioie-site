@@ -95,6 +95,7 @@ create table if not exists public.announcements (
 create table if not exists public.site_settings (
   id text primary key check (id = 'main'),
   recruiting boolean not null default true,
+  hero_image_path text not null default '',
   updated_at timestamptz not null default now()
 );
 insert into public.site_settings (id, recruiting) values ('main', true)

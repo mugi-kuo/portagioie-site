@@ -4,20 +4,22 @@ const supabase = getSupabase();
 if (!supabase) throw new Error('Supabaseの接続設定がありません。');
 
 export async function loadPublicData() {
-  const [members, gallery, events, diary, notices, settings] = await Promise.all([
+  const [members, gallery, events, diary, notices, settingsResult] = await Promise.all([
     read('members', 'character_name,main_job,bio,note,published_image_path,sort_order', (query) => query.eq('is_published', true).order('sort_order').order('character_name')),
     read('gallery_images', 'caption,published_image_path,created_at', (query) => query.eq('is_published', true).order('created_at', { ascending: false })),
     read('events', 'title,starts_at,status,summary,details,published_image_path', (query) => query.eq('is_published', true).order('starts_at', { ascending: true, nullsFirst: false })),
     read('diary_posts', 'title,body,published_image_path,created_at', (query) => query.eq('is_published', true).order('created_at', { ascending: false })),
     read('announcements', 'title,body,created_at', (query) => query.eq('is_active', true).order('created_at', { ascending: false })),
-    read('site_settings', 'recruiting', (query) => query.eq('id', 'main').maybeSingle(), true)
+    read('site_settings', 'recruiting,hero_image_path', (query) => query.eq('id', 'main').maybeSingle(), true)
   ]);
+  const settings = settingsResult || await read('site_settings', 'recruiting', (query) => query.eq('id', 'main').maybeSingle(), true);
   renderMembers(members);
   renderGallery(gallery);
   renderEvents(events);
   renderDiary(diary);
   renderNotices(notices);
   renderRecruitment(settings?.recruiting ?? true);
+  renderHeroImage(settings?.hero_image_path || '');
 }
 
 async function read(table, columns, buildQuery, single = false) {
@@ -106,6 +108,29 @@ function renderRecruitment(isOpen) {
   if (page) page.textContent = `Manaデータセンター／Asuraワールド · ${status}`;
   if (banner) banner.textContent = status;
   if (home) home.textContent = isOpen ? '新しい仲間を募集中です。' : '自分のペースで、エオルゼアの毎日を。';
+}
+function renderHeroImage(path) {
+  const hero = document.querySelector('.hero-image');
+  const image = document.getElementById('home-hero-image');
+  const placeholder = document.getElementById('hero-placeholder-content');
+  if (!hero || !image || !placeholder) return;
+  if (!path) {
+    image.hidden = true;
+    image.removeAttribute('src');
+    placeholder.hidden = false;
+    hero.classList.remove('has-photo');
+    return;
+  }
+  image.onerror = () => {
+    image.hidden = true;
+    image.removeAttribute('src');
+    placeholder.hidden = false;
+    hero.classList.remove('has-photo');
+  };
+  image.src = imageUrl(path);
+  image.hidden = false;
+  placeholder.hidden = true;
+  hero.classList.add('has-photo');
 }
 function formatDate(value) {
   if (!value) return '';
