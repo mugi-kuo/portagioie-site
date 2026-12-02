@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfaf7">
+  <meta name="description" content="Final Fantasy XIV フリーカンパニー Portagioie のファンサイト。Mana DC・Asuraで、気ままに過ごせる居場所を紹介します。">
+  <title>Portagioie | 自分らしく、気ままに過ごせる場所</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Noto+Serif+JP:wght@400;500;600&family=Parisienne&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" data-page-link="top" aria-label="Portagioie トップページ">Portagioie</a>
+      <button class="menu-toggle" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="メインメニュー">
+        <a href="#top" data-page-link="top">TOP</a>
+        <a href="#about" data-page-link="about">ABOUT</a>
+        <a href="#members" data-page-link="members">MEMBERS</a>
+        <a href="#gallery" data-page-link="gallery">GALLERY</a>
+        <a href="#event" data-page-link="event">EVENT</a>
+        <a href="#diary" data-page-link="diary">DIARY</a>
+        <a href="#join" data-page-link="join">JOIN</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page page-top is-active" id="top" data-page="top" aria-labelledby="top-title">
+      <div class="hero-wrap">
+        <div class="hero-image" role="img" aria-label="FCメンバー集合スクリーンショットの掲載予定エリア">
+          <div class="hero-frame-corner corner-tl"></div><div class="hero-frame-corner corner-tr"></div>
+          <div class="hero-frame-corner corner-bl"></div><div class="hero-frame-corner corner-br"></div>
+          <div class="hero-placeholder-content">
+            <span class="hero-star" aria-hidden="true">✧</span>
+            <p class="hero-image-label">A PLACE TO CALL HOME</p>
+            <p class="hero-image-note">FCメンバーの集合スクリーンショットを<br>ここに掲載します</p>
+            <span class="hero-star" aria-hidden="true">✦</span>
+          </div>
+          <!-- 集合SSが届いたら、この hero-image の中身を画像に差し替えます。 -->
+        </div>
+        <p class="hero-location">FINAL FANTASY XIV <span>·</span> MANA DC <span>·</span> ASURA</p>
+      </div>
+      <section id="home-notices" class="home-notices section-wrap" hidden aria-label="お知らせ"></section>
+      <div class="top-intro section-wrap reveal">
+        <p class="eyebrow">WELCOME TO PORTAGIOIE</p>
+        <h1 id="top-title">自分らしく、気ままに過ごせる場所。</h1>
+        <div class="ornament" aria-hidden="true"><span></span>✧<span></span></div>
+        <p class="lead-copy">Portagioieは、少人数でのんびりとした時間を大切にするフリーカンパニーです。<br>それぞれのペースを尊重しながら、気が向いたときには一緒に冒険へ。<br>無理なく、気兼ねなく、自分らしく。<br>そんな居心地のよい場所を目指しています。</p>
+        <a class="text-link" href="#about" data-page-link="about">Portagioieについて <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="home-links section-wrap reveal">
+        <div class="section-heading"><p class="eyebrow">EXPLORE</p><h2>Portagioieのこと</h2></div>
+        <div class="link-grid">
+          <a class="link-card" href="#about" data-page-link="about"><span class="link-number">01</span><span class="link-en">ABOUT</span><span class="link-ja">FC紹介</span><span class="link-arrow">↗</span></a>
+          <a class="link-card" href="#members" data-page-link="members"><span class="link-number">02</span><span class="link-en">MEMBERS</span><span class="link-ja">メンバー紹介</span><span class="link-arrow">↗</span></a>
+          <a class="link-card" href="#gallery" data-page-link="gallery"><span class="link-number">03</span><span class="link-en">GALLERY</span><span class="link-ja">スクリーンショット</span><span class="link-arrow">↗</span></a>
+          <a class="link-card" href="#event" data-page-link="event"><span class="link-number">04</span><span class="link-en">EVENT</span><span class="link-ja">イベント予定</span><span class="link-arrow">↗</span></a>
+          <a class="link-card" href="#diary" data-page-link="diary"><span class="link-number">05</span><span class="link-en">DIARY</span><span class="link-ja">FC日記</span><span class="link-arrow">↗</span></a>
+          <a class="link-card" href="#join" data-page-link="join"><span class="link-number">06</span><span class="link-en">JOIN</span><span class="link-ja">メンバー募集</span><span class="link-arrow">↗</span></a>
+        </div>
+      </div>
+      <div class="home-join-band"><p class="eyebrow">MANA DC · ASURA</p><p id="home-recruiting-status">自分のペースで、エオルゼアの毎日を。</p><a class="gold-button" href="#join" data-page-link="join">メンバー募集について</a></div>
+    </section>
+
+    <section class="page" id="about" data-page="about" aria-labelledby="about-title" hidden>
+      <div class="page-banner"><p class="eyebrow">ABOUT</p><h1 id="about-title">FC紹介</h1><p>Portagioieの活動方針と、みんなで大切にしていること。</p></div>
+      <div class="section-wrap page-body">
+        <section class="story-panel reveal"><p class="eyebrow">OUR STYLE</p><h2>それぞれのペースを大切に</h2><p>Portagioieは、少人数でのんびり活動するフリーカンパニーです。メンバーそれぞれのペースを尊重し、ソロで過ごす時間も、気が向いたときに一緒に遊ぶ時間も大切にしています。</p><p>イベントは、誰かが企画したくなったときに不定期で開催。FCハウスは現在ありませんが、土地の抽選に参加予定です。</p></section>
+        <section class="reveal"><div class="section-heading"><p class="eyebrow">A GOOD FIT FOR</p><h2>こんな方におすすめ</h2></div><ul class="feature-grid">
+          <li>FF14を始めたばかりで、何をすればよいかわからない方</li><li>メインクエスト後の遊び方を探している方</li>
+          <li>ミラプリやスクリーンショットが好きな方</li><li>のんびり自分のペースで遊びたい方</li>
+          <li>戦闘コンテンツが好きな方</li><li>ギャザラー・クラフターが好きな方</li>
+          <li>ジョブの練習をしたい方</li><li>コンテンツファインダーが少し苦手で、FCメンバーと遊びたい方</li>
+          <li>最新コンテンツを一緒に楽しみたい方</li>
+        </ul><p class="soft-note">マスター自身も戦闘が得意というわけではありません。初心者さんや練習中の方も、気兼ねなく過ごせる雰囲気を大切にしています。</p></section>
+        <section class="reveal"><div class="section-heading"><p class="eyebrow">OUR PROMISE</p><h2>活動方針・ルール</h2></div><ul class="rule-list">
+          <li>ログイン・ログアウト時は、できる範囲で挨拶をお願いします。</li>
+          <li>メインクエスト進行中の方へ、ネタバレをしないよう配慮してください。</li>
+          <li>他のプレイヤーが嫌がる行為はしないでください。</li>
+          <li>基本的なマナーとゲームの利用規約を守ってください。</li>
+        </ul><p class="notice">最低限のルールを守れない場合や、他のメンバーに迷惑・不快感を与える行為があった場合は、注意や除名を行う場合があります。</p></section>
+        <section class="discord-panel reveal"><div><p class="eyebrow">DISCORD</p><h2>参加スタイルは自由です</h2></div><p>FC用Discordサーバーがあります。ボイスチャットへの参加は自由で、聞き専でもテキストチャットのみでも大丈夫です。ボイスチャットへの参加を強制することはありません。</p></section>
+      </div>
+    </section>
+
+    <section class="page" id="members" data-page="members" aria-labelledby="members-title" hidden>
+      <div class="page-banner"><p class="eyebrow">MEMBERS</p><h1 id="members-title">メンバー紹介</h1><p>Portagioieで一緒に過ごす仲間たち。</p></div>
+      <div class="section-wrap page-body"><div class="empty-state reveal" id="members-empty"><span class="empty-gem" aria-hidden="true">✧</span><p class="eyebrow">MEMBER PROFILES</p><h2>メンバー紹介は準備中です</h2><p>掲載するメンバー情報は、本人の許可を得てから追加します。</p></div><div id="members-list" class="dynamic-grid member-list" hidden></div></div>
+    </section>
+
+    <section class="page" id="gallery" data-page="gallery" aria-labelledby="gallery-title" hidden>
+      <div class="page-banner"><p class="eyebrow">GALLERY</p><h1 id="gallery-title">スクリーンショット</h1><p>みんなで重ねた冒険の思い出。</p></div>
+      <div class="section-wrap page-body"><div class="empty-state reveal" id="gallery-empty"><span class="empty-gem" aria-hidden="true">✧</span><p class="eyebrow">COMING SOON</p><h2>ギャラリーを準備中です</h2><p>スクリーンショットは、写っている方の許可を得てから掲載します。</p></div><div id="gallery-list" class="dynamic-grid gallery-list" hidden></div></div>
+    </section>
+
+    <section class="page" id="event" data-page="event" aria-labelledby="event-title" hidden>
+      <div class="page-banner"><p class="eyebrow">EVENT</p><h1 id="event-title">イベント予定</h1><p>思いついたときに、気軽に集まって。</p></div>
+      <div class="section-wrap page-body"><div class="empty-state reveal" id="event-empty"><span class="empty-gem" aria-hidden="true">✧</span><p class="eyebrow">COMING SOON</p><h2>次回のイベントは未定です</h2><p>イベントは、誰かが企画したくなったときに不定期で開催します。</p></div><div id="event-list" class="dynamic-grid event-list" hidden></div></div>
+    </section>
+
+    <section class="page" id="diary" data-page="diary" aria-labelledby="diary-title" hidden>
+      <div class="page-banner"><p class="eyebrow">DIARY</p><h1 id="diary-title">FC日記</h1><p>Portagioieで過ごす日々の記録。</p></div>
+      <div class="section-wrap page-body"><div class="empty-state reveal" id="diary-empty"><span class="empty-gem" aria-hidden="true">✧</span><p class="eyebrow">COMING SOON</p><h2>日記はこれから追加します</h2><p>FCでの冒険や、みんなで過ごした時間を少しずつ記録していきます。</p></div><div id="diary-list" class="dynamic-grid diary-list" hidden></div></div>
+    </section>
+
+    <section class="page" id="join" data-page="join" aria-labelledby="join-title" hidden>
+      <div class="page-banner"><p class="eyebrow">JOIN US</p><h1 id="join-title">メンバー募集中</h1><p id="join-status-line">Manaデータセンター／Asuraワールド · メンバー募集中</p></div>
+      <div class="section-wrap page-body join-body">
+        <section class="join-intro reveal"><p class="eyebrow">WELCOME TO PORTAGIOIE</p><h2>自分のペースで、気ままに過ごせる場所。</h2><p>初心者さん・復帰者さんも歓迎です。ログイン頻度の決まりはありません。まずはお話しして、FCの雰囲気や活動方針を知ってからご検討ください。</p></section>
+        <div class="join-columns reveal">
+          <section class="join-card"><h2>募集対象</h2><ul class="check-list"><li>Manaデータセンター／Asuraワールド</li><li>メインキャラクターでの加入</li><li>初心者・復帰者歓迎</li><li>ログイン頻度の制限なし</li></ul><p class="small-note">サブキャラクターのみでの加入は受け付けていません。</p></section>
+          <section class="join-card"><h2>加入について</h2><ol class="steps-list"><li><span>01</span>ゲーム内Tellでお問い合わせ</li><li><span>02</span>加入前に軽くお話し</li><li><span>03</span>雰囲気や活動方針を確認してから加入</li></ol><p class="small-note">堅苦しい審査ではありません。お互いに気軽にお話ししましょう。</p></section>
+        </div>
+        <p class="notice reveal">問い合わせの際は、ゲーム内でFCマスターへTellをお願いします。このページには個人の連絡先を掲載していません。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="footer-brand" href="#top" data-page-link="top">Portagioie</a>
+    <p class="footer-meta">FINAL FANTASY XIV · MANA DC · ASURA</p>
+    <p class="fan-disclaimer">本サイトはファンが運営する非公式サイトです。株式会社スクウェア・エニックスおよび関連会社とは関係ありません。</p>
+    <p class="copyright">© SQUARE ENIX</p>
+    <p class="footer-small">記載されている会社名・製品名・システム名などは、各社の商標または登録商標です。</p>
+  </footer>
+</body>
+</html>
+
+
+
