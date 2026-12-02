@@ -103,7 +103,13 @@
 
     <section class="page" id="event" data-page="event" aria-labelledby="event-title" hidden>
       <div class="page-banner"><p class="eyebrow">EVENT</p><h1 id="event-title">イベント予定</h1><p>思いついたときに、気軽に集まって。</p></div>
-      <div class="section-wrap page-body"><div class="empty-state reveal" id="event-empty"><span class="empty-gem" aria-hidden="true">✧</span><p class="eyebrow">COMING SOON</p><h2>次回のイベントは未定です</h2><p>イベントは、誰かが企画したくなったときに不定期で開催します。</p></div><div id="event-list" class="dynamic-grid event-list" hidden></div></div>
+      <div class="section-wrap page-body">
+        <div class="empty-state reveal" id="event-empty"><span class="empty-gem" aria-hidden="true">✧</span><p class="eyebrow">COMING SOON</p><h2>イベント情報を準備中です</h2><p>イベントは、誰かが企画したくなったときに不定期で開催します。</p></div>
+        <div id="event-groups" class="event-groups" hidden>
+          <section class="event-group"><div class="section-heading"><p class="eyebrow">UPCOMING</p><h2>開催予定</h2></div><p id="upcoming-events-empty" class="event-group-empty" hidden>現在、開催予定のイベントはありません。</p><div id="upcoming-event-list" class="dynamic-grid event-list" hidden></div></section>
+          <section class="event-group"><div class="section-heading"><p class="eyebrow">PAST</p><h2>過去のイベント</h2></div><p id="past-events-empty" class="event-group-empty" hidden>過去のイベントはまだありません。</p><div id="past-event-list" class="dynamic-grid event-list" hidden></div></section>
+        </div>
+      </div>
     </section>
 
     <section class="page" id="diary" data-page="diary" aria-labelledby="diary-title" hidden>
@@ -131,6 +137,12 @@
     <p class="copyright">© SQUARE ENIX</p>
     <p class="footer-small">記載されている会社名・製品名・システム名などは、各社の商標または登録商標です。</p>
   </footer>
+  <dialog id="gallery-lightbox" class="gallery-lightbox" aria-label="スクリーンショット拡大表示">
+    <button class="lightbox-close" type="button" aria-label="閉じる">×</button>
+    <button class="lightbox-arrow lightbox-previous" type="button" aria-label="前の写真">‹</button>
+    <figure class="lightbox-figure"><img id="lightbox-image" alt=""><figcaption id="lightbox-caption"></figcaption></figure>
+    <button class="lightbox-arrow lightbox-next" type="button" aria-label="次の写真">›</button>
+  </dialog>
 </body>
 </html>
 

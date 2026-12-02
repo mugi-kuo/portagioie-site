@@ -2,13 +2,15 @@ import { getSupabase } from './supabase-client.js';
 
 const supabase = getSupabase();
 if (!supabase) throw new Error('Supabaseの接続設定がありません。');
+let galleryItems = [];
 
 export async function loadPublicData() {
+  setupGalleryLightbox();
   const [members, gallery, events, diary, notices, settingsResult] = await Promise.all([
-    read('members', 'character_name,main_job,bio,note,published_image_path,sort_order', (query) => query.eq('is_published', true).order('sort_order').order('character_name')),
-    read('gallery_images', 'caption,published_image_path,created_at', (query) => query.eq('is_published', true).order('created_at', { ascending: false })),
-    read('events', 'title,starts_at,status,summary,details,published_image_path', (query) => query.eq('is_published', true).order('starts_at', { ascending: true, nullsFirst: false })),
-    read('diary_posts', 'title,body,published_image_path,created_at', (query) => query.eq('is_published', true).order('created_at', { ascending: false })),
+    read('members', 'id,character_name,main_job,bio,note,published_image_path,sort_order', (query) => query.eq('is_published', true).order('sort_order').order('character_name')),
+    read('gallery_images', 'id,caption,published_image_path,created_at', (query) => query.eq('is_published', true).order('created_at', { ascending: false })),
+    read('events', 'id,title,starts_at,status,summary,details,published_image_path', (query) => query.eq('is_published', true).order('starts_at', { ascending: true, nullsFirst: false })),
+    read('diary_posts', 'id,title,body,published_image_path,created_at', (query) => query.eq('is_published', true).order('created_at', { ascending: false })),
     read('announcements', 'title,body,created_at', (query) => query.eq('is_active', true).order('created_at', { ascending: false })),
     read('site_settings', 'recruiting,hero_image_path', (query) => query.eq('id', 'main').maybeSingle(), true)
   ]);
@@ -48,11 +50,19 @@ function setCollection(listId, emptyId, rows, render) {
   list.hidden = rows.length === 0;
   for (const row of rows) list.append(render(row));
 }
-function makeCard({ image, alt, title, meta, texts = [] }) {
-  const article = document.createElement('article'); article.className = 'dynamic-card';
+function makeCard({ image, alt, title, meta, texts = [], href = '', onImageClick = null }) {
+  const article = document.createElement(href ? 'a' : 'article');
+  article.className = `dynamic-card${href ? ' dynamic-card-link' : ''}`;
+  if (href) article.href = href;
   if (image) {
     const img = document.createElement('img'); img.className = 'dynamic-card-image'; img.src = image; img.alt = alt || ''; img.loading = 'lazy';
-    article.append(img);
+    if (onImageClick) {
+      const button = document.createElement('button');
+      button.className = 'gallery-image-button'; button.type = 'button';
+      button.setAttribute('aria-label', `${title || alt || '写真'}を拡大表示`);
+      button.addEventListener('click', onImageClick);
+      button.append(img); article.append(button);
+    } else article.append(img);
   }
   const content = document.createElement('div'); content.className = 'dynamic-card-content';
   const heading = document.createElement('h2'); heading.textContent = title || ''; content.append(heading);
@@ -64,29 +74,99 @@ function makeCard({ image, alt, title, meta, texts = [] }) {
 function renderMembers(rows) {
   setCollection('members-list', 'members-empty', rows, (row) => makeCard({
     image: imageUrl(row.published_image_path), alt: `${row.character_name}のキャラクター画像`, title: row.character_name,
-    meta: row.main_job, texts: [row.bio, row.note]
+    meta: row.main_job, texts: [row.bio, row.note], href: detailUrl('member', row.id)
   }));
 }
 function renderGallery(rows) {
+  galleryItems = rows.filter((row) => row.published_image_path).map((row) => ({
+    id: row.id, path: row.published_image_path, caption: row.caption || 'Portagioieの思い出'
+  }));
   setCollection('gallery-list', 'gallery-empty', rows, (row) => {
-    const figure = makeCard({ image: imageUrl(row.published_image_path), alt: row.caption || 'FCメンバーのスクリーンショット', title: row.caption || 'Portagioieの思い出' });
-    return figure;
+    const galleryIndex = galleryItems.findIndex((item) => item.id === row.id);
+    return makeCard({
+      image: imageUrl(row.published_image_path), alt: row.caption || 'FCメンバーのスクリーンショット', title: row.caption || 'Portagioieの思い出',
+      onImageClick: row.published_image_path ? () => openGalleryImage(galleryIndex) : null
+    });
   });
 }
 function renderEvents(rows) {
-  setCollection('event-list', 'event-empty', rows, (row) => {
+  const empty = document.getElementById('event-empty');
+  const groups = document.getElementById('event-groups');
+  if (!empty || !groups) return;
+  empty.hidden = rows.length > 0;
+  groups.hidden = rows.length === 0;
+  const now = Date.now();
+  const upcoming = rows.filter((row) => !row.starts_at || new Date(row.starts_at).getTime() >= now);
+  const past = rows.filter((row) => row.starts_at && new Date(row.starts_at).getTime() < now);
+  const renderEvent = (row) => {
     const article = makeCard({ image: imageUrl(row.published_image_path), alt: row.title, title: row.title,
-      meta: [formatDate(row.starts_at), row.status].filter(Boolean).join(' · '), texts: [row.summary, row.details] });
+      meta: [formatDate(row.starts_at), row.status].filter(Boolean).join(' · '), texts: [row.summary], href: detailUrl('event', row.id) });
     const badge = document.createElement('span'); badge.className = 'event-status'; badge.textContent = row.status || '予定';
     article.querySelector('.dynamic-card-content').prepend(badge);
     return article;
-  });
+  };
+  setCollection('upcoming-event-list', 'upcoming-events-empty', upcoming, renderEvent);
+  setCollection('past-event-list', 'past-events-empty', past, renderEvent);
 }
 function renderDiary(rows) {
   setCollection('diary-list', 'diary-empty', rows, (row) => makeCard({
     image: imageUrl(row.published_image_path), alt: row.title, title: row.title,
-    meta: formatDate(row.created_at), texts: [row.body]
+    meta: formatDate(row.created_at), texts: [row.body], href: detailUrl('diary', row.id)
   }));
+}
+function detailUrl(type, id) {
+  return `detail.html?type=${encodeURIComponent(type)}&id=${encodeURIComponent(id)}`;
+}
+
+function setupGalleryLightbox() {
+  const dialog = document.getElementById('gallery-lightbox');
+  if (!dialog || dialog.dataset.bound) return;
+  dialog.dataset.bound = 'true';
+  dialog.querySelector('.lightbox-close').addEventListener('click', () => dialog.close());
+  dialog.querySelector('.lightbox-previous').addEventListener('click', () => moveGallery(-1));
+  dialog.querySelector('.lightbox-next').addEventListener('click', () => moveGallery(1));
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') { event.preventDefault(); moveGallery(-1); }
+    if (event.key === 'ArrowRight') { event.preventDefault(); moveGallery(1); }
+  });
+  let touchStartX = null;
+  const image = document.getElementById('lightbox-image');
+  image.addEventListener('pointerdown', (event) => { touchStartX = event.clientX; }, { passive: true });
+  image.addEventListener('pointerup', (event) => {
+    if (touchStartX === null) return;
+    const distance = event.clientX - touchStartX;
+    touchStartX = null;
+    if (Math.abs(distance) > 48) moveGallery(distance > 0 ? -1 : 1);
+  }, { passive: true });
+  image.addEventListener('pointercancel', () => { touchStartX = null; });
+}
+
+function openGalleryImage(index) {
+  if (!galleryItems.length || index < 0) return;
+  galleryIndex = index;
+  renderGalleryImage();
+  const dialog = document.getElementById('gallery-lightbox');
+  if (!dialog.open) dialog.showModal();
+  dialog.querySelector('.lightbox-close').focus();
+}
+
+let galleryIndex = 0;
+function moveGallery(direction) {
+  if (galleryItems.length < 2) return;
+  galleryIndex = (galleryIndex + direction + galleryItems.length) % galleryItems.length;
+  renderGalleryImage();
+}
+
+function renderGalleryImage() {
+  const item = galleryItems[galleryIndex];
+  if (!item) return;
+  const image = document.getElementById('lightbox-image');
+  image.src = imageUrl(item.path);
+  image.alt = item.caption;
+  document.getElementById('lightbox-caption').textContent = `${item.caption}（${galleryIndex + 1} / ${galleryItems.length}）`;
+  document.querySelector('.lightbox-previous').disabled = galleryItems.length < 2;
+  document.querySelector('.lightbox-next').disabled = galleryItems.length < 2;
 }
 function renderNotices(rows) {
   const section = document.getElementById('home-notices');

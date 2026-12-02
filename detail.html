@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfaf7">
+  <meta name="robots" content="noindex,follow">
+  <title>詳細 | Portagioie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Noto+Serif+JP:wght@400;500;600&family=Parisienne&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+  <script type="module" src="detail.js"></script>
+</head>
+<body class="detail-page">
+  <header class="site-header detail-site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html#top" aria-label="Portagioie トップページ">Portagioie</a>
+      <a id="detail-back-top" class="detail-top-link" href="index.html#top">サイトトップへ</a>
+    </div>
+  </header>
+  <main class="detail-main section-wrap">
+    <a id="detail-back-link" class="text-link detail-back-link" href="index.html#top">← 一覧へ戻る</a>
+    <p id="detail-message" class="detail-message" aria-live="polite">情報を読み込んでいます…</p>
+    <article id="detail-article" class="detail-article" hidden>
+      <p id="detail-eyebrow" class="eyebrow"></p>
+      <h1 id="detail-title"></h1>
+      <p id="detail-meta" class="detail-meta" hidden></p>
+      <figure id="detail-figure" class="detail-figure" hidden>
+        <img id="detail-image" alt="">
+        <figcaption id="detail-image-caption" hidden></figcaption>
+      </figure>
+      <div id="detail-content" class="detail-content"></div>
+      <nav id="detail-pagination" class="detail-pagination" aria-label="日記記事の移動" hidden>
+        <a id="detail-previous" class="detail-neighbor" hidden><span>前の記事</span><strong></strong></a>
+        <a id="detail-next" class="detail-neighbor" hidden><span>次の記事</span><strong></strong></a>
+      </nav>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <a class="footer-brand" href="index.html#top">Portagioie</a>
+    <p class="footer-meta">FINAL FANTASY XIV · MANA DC · ASURA</p>
+    <p class="fan-disclaimer">本サイトはファンが運営する非公式サイトです。株式会社スクウェア・エニックスおよび関連会社とは関係ありません。</p>
+    <p class="copyright">© SQUARE ENIX</p>
+    <p class="footer-small">記載されている会社名・製品名・システム名などは、各社の商標または登録商標です。</p>
+  </footer>
+</body>
+</html>
